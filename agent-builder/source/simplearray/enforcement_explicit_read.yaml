@@ -1,5 +1,5 @@
 title: EnforcementExplicitRead
-items: field/enforcement_explicit_read__x_abs
+items: field/enforcement_explicit_read__abs
 description: >
   Paths granted read capability from author-defined permissions (System 1).
   Displayed in Security Boundary section. Maps to platform-specific file

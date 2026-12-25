@@ -1,5 +1,5 @@
 title: EnforcementImplicitWrite
-items: field/enforcement_implicit_write__x_abs
+items: field/enforcement_implicit_write__abs
 description: >
   Paths granted write capability from system-derived permissions (System 2).
   NOT displayed to agent. Hooks enforce silently. Covers auto-derived access

@@ -1,5 +1,5 @@
-title: EnforcementExplicitAppendXAbs
-type: element/path_exists_absolute
+title: EnforcementExplicitAppendAbs
+type: atom/path_absolute
 description: >-
   Paths granted append capability from author-defined permissions (System 1).
   Displayed in Security Boundary section. Maps to platform-specific append-

@@ -555,9 +555,9 @@
               "type": "array",
               "description": "Paths granted read capability from author-defined permissions (System 1). Displayed in Security Boundary section. Maps to platform-specific file read tools scoped to these paths.\n",
               "items": {
-                "$ref": "#/$defs/element__path_exists_absolute",
-                "title": "EnforcementExplicitReadXAbs",
-                "description": "Paths granted read capability from author-defined permissions (System 1). Displayed in Security Boundary section. Maps to platform-specific file read tools scoped to these paths.\nAbsolute path that must exist on the filesystem"
+                "$ref": "#/$defs/atom__path_absolute",
+                "title": "EnforcementExplicitReadAbs",
+                "description": "Paths granted read capability from author-defined permissions (System 1). Displayed in Security Boundary section. Maps to platform-specific file read tools scoped to these paths.\nAbsolute filesystem path starting with / — excludes traversal and sensitive path patterns. The resolved form after absolutization."
               },
               "minItems": 1
             },
@@ -566,9 +566,9 @@
               "type": "array",
               "description": "Paths granted search capability from author-defined permissions (System 1). Displayed in Security Boundary section. Maps to platform-specific file search and content search tools scoped to these paths.\n",
               "items": {
-                "$ref": "#/$defs/element__path_exists_absolute",
-                "title": "EnforcementExplicitSearchXAbs",
-                "description": "Paths granted search capability from author-defined permissions (System 1). Displayed in Security Boundary section. Maps to platform-specific file search and content search tools scoped to these paths.\nAbsolute path that must exist on the filesystem"
+                "$ref": "#/$defs/atom__path_absolute",
+                "title": "EnforcementExplicitSearchAbs",
+                "description": "Paths granted search capability from author-defined permissions (System 1). Displayed in Security Boundary section. Maps to platform-specific file search and content search tools scoped to these paths.\nAbsolute filesystem path starting with / — excludes traversal and sensitive path patterns. The resolved form after absolutization."
               },
               "minItems": 1
             },
@@ -577,9 +577,9 @@
               "type": "array",
               "description": "Paths granted inspect capability from author-defined permissions (System 1). Displayed in Security Boundary section. Maps to platform-specific read-only command execution tools scoped to these paths.\n",
               "items": {
-                "$ref": "#/$defs/element__path_exists_absolute",
-                "title": "EnforcementExplicitInspectXAbs",
-                "description": "Paths granted inspect capability from author-defined permissions (System 1). Displayed in Security Boundary section. Maps to platform-specific read-only command execution tools scoped to these paths.\nAbsolute path that must exist on the filesystem"
+                "$ref": "#/$defs/atom__path_absolute",
+                "title": "EnforcementExplicitInspectAbs",
+                "description": "Paths granted inspect capability from author-defined permissions (System 1). Displayed in Security Boundary section. Maps to platform-specific read-only command execution tools scoped to these paths.\nAbsolute filesystem path starting with / — excludes traversal and sensitive path patterns. The resolved form after absolutization."
               },
               "minItems": 1
             },
@@ -588,9 +588,9 @@
               "type": "array",
               "description": "Paths granted write capability from author-defined permissions (System 1). Displayed in Security Boundary section. Populated by Write fork when no custom output tool and agent needs disk write access.\n",
               "items": {
-                "$ref": "#/$defs/element__path_exists_absolute",
-                "title": "EnforcementExplicitWriteXAbs",
-                "description": "Paths granted write capability from author-defined permissions (System 1). Displayed in Security Boundary section. Populated by Write fork: when no custom output tool and agent needs disk write access, write=Write becomes an explicit grant here.\nAbsolute path that must exist on the filesystem"
+                "$ref": "#/$defs/atom__path_absolute",
+                "title": "EnforcementExplicitWriteAbs",
+                "description": "Paths granted write capability from author-defined permissions (System 1). Displayed in Security Boundary section. Populated by Write fork: when no custom output tool and agent needs disk write access, write=Write becomes an explicit grant here.\nAbsolute filesystem path starting with / — excludes traversal and sensitive path patterns. The resolved form after absolutization."
               },
               "minItems": 1
             },
@@ -599,9 +599,9 @@
               "type": "array",
               "description": "Paths granted edit capability from author-defined permissions (System 1). Displayed in Security Boundary section. Maps to platform-specific targeted file modification tools scoped to these paths.\n",
               "items": {
-                "$ref": "#/$defs/element__path_exists_absolute",
-                "title": "EnforcementExplicitEditXAbs",
-                "description": "Paths granted edit capability from author-defined permissions (System 1). Displayed in Security Boundary section. Maps to platform-specific targeted file modification tools scoped to these paths.\nAbsolute path that must exist on the filesystem"
+                "$ref": "#/$defs/atom__path_absolute",
+                "title": "EnforcementExplicitEditAbs",
+                "description": "Paths granted edit capability from author-defined permissions (System 1). Displayed in Security Boundary section. Maps to platform-specific targeted file modification tools scoped to these paths.\nAbsolute filesystem path starting with / — excludes traversal and sensitive path patterns. The resolved form after absolutization."
               },
               "minItems": 1
             },
@@ -610,9 +610,9 @@
               "type": "array",
               "description": "Paths granted append capability from author-defined permissions (System 1). Displayed in Security Boundary section. Maps to platform-specific append-only file tools scoped to these paths.\n",
               "items": {
-                "$ref": "#/$defs/element__path_exists_absolute",
-                "title": "EnforcementExplicitAppendXAbs",
-                "description": "Paths granted append capability from author-defined permissions (System 1). Displayed in Security Boundary section. Maps to platform-specific append- only file tools scoped to these paths.\nAbsolute path that must exist on the filesystem"
+                "$ref": "#/$defs/atom__path_absolute",
+                "title": "EnforcementExplicitAppendAbs",
+                "description": "Paths granted append capability from author-defined permissions (System 1). Displayed in Security Boundary section. Maps to platform-specific append- only file tools scoped to these paths.\nAbsolute filesystem path starting with / — excludes traversal and sensitive path patterns. The resolved form after absolutization."
               },
               "minItems": 1
             }
@@ -692,9 +692,9 @@
               "type": "array",
               "description": "Paths granted read capability from system-derived permissions (System 2). NOT displayed to agent. Hooks enforce silently. Covers auto-derived access to context files, schema files, input files, temp directories.\n",
               "items": {
-                "$ref": "#/$defs/element__path_exists_absolute",
-                "title": "EnforcementImplicitReadXAbs",
-                "description": "Paths granted read capability from system-derived permissions (System 2). NOT displayed to agent. Hooks enforce silently. Covers auto-derived access to context files, schema files, input files, temp directories.\nAbsolute path that must exist on the filesystem"
+                "$ref": "#/$defs/atom__path_absolute",
+                "title": "EnforcementImplicitReadAbs",
+                "description": "Paths granted read capability from system-derived permissions (System 2). NOT displayed to agent. Hooks enforce silently. Covers auto-derived access to context files, schema files, input files, temp directories.\nAbsolute filesystem path starting with / — excludes traversal and sensitive path patterns. The resolved form after absolutization."
               },
               "minItems": 1
             },
@@ -703,9 +703,9 @@
               "type": "array",
               "description": "Paths granted write capability from system-derived permissions (System 2). NOT displayed to agent. Hooks enforce silently. Covers auto-derived access to scratch temp directories and output temp directories.\n",
               "items": {
-                "$ref": "#/$defs/element__path_exists_absolute",
-                "title": "EnforcementImplicitWriteXAbs",
-                "description": "Paths granted write capability from system-derived permissions (System 2). NOT displayed to agent. Hooks enforce silently. Covers auto-derived access to scratch temp directories and output temp directories.\nAbsolute path that must exist on the filesystem"
+                "$ref": "#/$defs/atom__path_absolute",
+                "title": "EnforcementImplicitWriteAbs",
+                "description": "Paths granted write capability from system-derived permissions (System 2). NOT displayed to agent. Hooks enforce silently. Covers auto-derived access to scratch temp directories and output temp directories.\nAbsolute filesystem path starting with / — excludes traversal and sensitive path patterns. The resolved form after absolutization."
               },
               "minItems": 1
             },
@@ -714,9 +714,9 @@
               "type": "array",
               "description": "Paths granted edit capability from system-derived permissions (System 2). NOT displayed to agent. Hooks enforce silently. Covers auto-derived access to scratch or temp files that require in-place modification.\n",
               "items": {
-                "$ref": "#/$defs/element__path_exists_absolute",
-                "title": "EnforcementImplicitEditXAbs",
-                "description": "Paths granted edit capability from system-derived permissions (System 2). NOT displayed to agent. Hooks enforce silently. Covers auto-derived access to scratch or temp files that require in-place modification.\nAbsolute path that must exist on the filesystem"
+                "$ref": "#/$defs/atom__path_absolute",
+                "title": "EnforcementImplicitEditAbs",
+                "description": "Paths granted edit capability from system-derived permissions (System 2). NOT displayed to agent. Hooks enforce silently. Covers auto-derived access to scratch or temp files that require in-place modification.\nAbsolute filesystem path starting with / — excludes traversal and sensitive path patterns. The resolved form after absolutization."
               },
               "minItems": 1
             }

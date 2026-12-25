@@ -1,5 +1,5 @@
-title: EnforcementExplicitWriteXAbs
-type: element/path_exists_absolute
+title: EnforcementExplicitWriteAbs
+type: atom/path_absolute
 description: >-
   Paths granted write capability from author-defined permissions (System 1).
   Displayed in Security Boundary section. Populated by Write fork: when no
