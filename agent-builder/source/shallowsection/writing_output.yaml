@@ -5,4 +5,4 @@ description: >
   platform-specific render stage. Null when agent has no custom output tool.
 containers:
   required:
-    writing_output: group/enforcement_output_tool
+    writing_output: group/enforcement_output_tool_render

@@ -1,0 +1,28 @@
+title: EnforcementOutputTool
+description: >
+  Minimal output tool specification assembled by the security resolver.
+  Present only when the agent produces structured output (JSON or JSONL).
+  Fields drawn from task.processing and security declarations.
+fields:
+  optional:
+    output_tool_format: field/output_tool_format
+    output_tool_name_needed: field/output_tool_name_needed
+    output_tool_name_pattern: field/output_tool_name_pattern
+    output_tool_file_path: field/output_tool_file_path__abs
+    output_tool_directory_path: field/output_tool_directory_path__abs
+  conditional:
+    output_tool_write_frequency:
+      ref: field/output_tool_write_frequency
+      only_when:
+        field: output_tool_format
+        equals: jsonl
+    output_tool_batch_size:
+      ref: field/output_tool_batch_size
+      only_when:
+        field: output_tool_write_frequency
+        equals: batch
+    output_tool_schema_path:
+      ref: field/output_tool_schema__x_abs
+      always_when:
+        field: output_tool_format
+        in: [jsonl, json]

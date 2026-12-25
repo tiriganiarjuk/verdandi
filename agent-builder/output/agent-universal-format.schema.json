@@ -1608,13 +1608,6 @@
         "inspect"
       ]
     },
-    "atom__filename_template": {
-      "title": "FilenameTemplate",
-      "type": "string",
-      "description": "Filename template with a {variable} placeholder and file extension. The variable becomes the --name CLI argument for the output tool. The extension segments determine the output file suffix. LLM authors write the complete template; the build system decomposes it into tool arguments and write paths.\n",
-      "pattern": "^\\{[a-z][a-z0-9-]*\\}(\\.\\.?\\w+)+$",
-      "minLength": 5
-    },
     "enum__write_frequency": {
       "title": "WriteFrequency",
       "type": "string",
@@ -1623,6 +1616,13 @@
         "record",
         "batch"
       ]
+    },
+    "atom__filename_template": {
+      "title": "FilenameTemplate",
+      "type": "string",
+      "description": "Filename template with a {variable} placeholder and file extension. The variable becomes the --name CLI argument for the output tool. The extension segments determine the output file suffix. LLM authors write the complete template; the build system decomposes it into tool arguments and write paths.\n",
+      "pattern": "^\\{[a-z][a-z0-9-]*\\}(\\.\\.?\\w+)+$",
+      "minLength": 5
     },
     "enum__output_format_kind": {
       "title": "OutputFormatKind",

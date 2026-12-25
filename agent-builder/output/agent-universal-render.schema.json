@@ -1022,6 +1022,26 @@
               "title": "OutputToolFormat",
               "description": "Output format for the enforcement tool. Only present when the agent produces structured output (JSON or JSONL). Text and markdown outputs do not receive enforcement output tools — they use generic write permissions instead.\nOutput format the agent produces. 'jsonl' for record-oriented output, 'json' for a single structured document, 'markdown' for prose or structured text with headings, 'text' for unstructured plain text."
             },
+            "output_tool_name_needed": {
+              "$ref": "#/$defs/atom__boolean",
+              "title": "OutputToolNameNeeded",
+              "description": "Whether the LLM must provide a filename when invoking the output tool. Only present when the output filename is not fully known at definition time. When true, the LLM provides a name or identifier that the tool uses to construct the output path within the output directory.\nTrue or false value"
+            },
+            "output_tool_name_pattern": {
+              "$ref": "#/$defs/atom__filename_template",
+              "title": "OutputToolNamePattern",
+              "description": "Naming pattern constraint for LLM-provided filenames. Only present when the output filename is partially known — the definition provides a template or instruction and the LLM fills in the variable parts. The tool enforces this pattern when constructing the output path.\nFilename template with a {variable} placeholder and file extension. The variable becomes the --name CLI argument for the output tool. The extension segments determine the output file suffix. LLM authors write the complete template; the build system decomposes it into tool arguments and write paths."
+            },
+            "output_tool_file_path": {
+              "$ref": "#/$defs/atom__path_absolute",
+              "title": "OutputToolFilePathAbs",
+              "description": "Resolved absolute path to the output file. Present when the output filename is fully known at definition time. The enforcement tool writes exclusively to this path.\nAbsolute filesystem path starting with / — excludes traversal and sensitive path patterns. The resolved form after absolutization."
+            },
+            "output_tool_directory_path": {
+              "$ref": "#/$defs/atom__path_absolute",
+              "title": "OutputToolDirectoryPathAbs",
+              "description": "Resolved absolute path to the output directory. Present when the output filename is not fully known at definition time. The enforcement tool writes files within this directory, with filenames constrained by enforcement_output_tool_name_pattern when available.\nAbsolute filesystem path starting with / — excludes traversal and sensitive path patterns. The resolved form after absolutization."
+            },
             "output_tool_write_frequency": {
               "title": "OutputToolWriteFrequency",
               "type": "string",
@@ -1036,16 +1056,6 @@
               "title": "OutputToolBatchSize",
               "description": "Number of records per write tool call when write frequency is batch. The agent accumulates this many records before invoking the write tool. Balances write frequency against data loss risk from interruption.\nWhole number value",
               "default": 20
-            },
-            "output_tool_name_needed": {
-              "$ref": "#/$defs/atom__boolean",
-              "title": "OutputToolNameNeeded",
-              "description": "Whether the LLM must provide a filename when invoking the output tool. Only present when the output filename is not fully known at definition time. When true, the LLM provides a name or identifier that the tool uses to construct the output path within the output directory.\nTrue or false value"
-            },
-            "output_tool_name_pattern": {
-              "$ref": "#/$defs/atom__filename_template",
-              "title": "OutputToolNamePattern",
-              "description": "Naming pattern constraint for LLM-provided filenames. Only present when the output filename is partially known — the definition provides a template or instruction and the LLM fills in the variable parts. The tool enforces this pattern when constructing the output path.\nFilename template with a {variable} placeholder and file extension. The variable becomes the --name CLI argument for the output tool. The extension segments determine the output file suffix. LLM authors write the complete template; the build system decomposes it into tool arguments and write paths."
             },
             "output_tool_schema_path": {
               "title": "OutputToolSchemaXAbs",
@@ -1072,16 +1082,6 @@
                   }
                 ]
               }
-            },
-            "output_tool_file_path": {
-              "$ref": "#/$defs/atom__path_absolute",
-              "title": "OutputToolFilePathAbs",
-              "description": "Resolved absolute path to the output file. Present when the output filename is fully known at definition time. The enforcement tool writes exclusively to this path.\nAbsolute filesystem path starting with / — excludes traversal and sensitive path patterns. The resolved form after absolutization."
-            },
-            "output_tool_directory_path": {
-              "$ref": "#/$defs/atom__path_absolute",
-              "title": "OutputToolDirectoryPathAbs",
-              "description": "Resolved absolute path to the output directory. Present when the output filename is not fully known at definition time. The enforcement tool writes files within this directory, with filenames constrained by enforcement_output_tool_name_pattern when available.\nAbsolute filesystem path starting with / — excludes traversal and sensitive path patterns. The resolved form after absolutization."
             }
           },
           "additionalProperties": false,
