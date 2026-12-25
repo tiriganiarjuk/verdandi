@@ -15,7 +15,7 @@ description: >-
   predictable).
 constraint:
   - rule: not_equal
-    field: security_io_scratch_tempdir
+    field: .security.security_io.io_scratch_tempdir
     severity: error
     reason: >-
       Input tempdir (read access) and scratch tempdir (write access) must not

@@ -71,7 +71,7 @@
         "input_delivery": {
           "$ref": "#/$defs/enum__dispatch_input_delivery",
           "title": "InputDelivery",
-          "description": "How input data reaches the agent. 'file' means the agent reads from a pre- determined file path declared in the definition — also requires security_io_input_file in [security.security_io]. 'directory' means the agent reads from a pre-determined directory path — also requires security_io_input_directory in [security.security_io]. 'tempfile' means the dispatcher writes input to a scoped temp directory and passes the path as parameter — preserves context window for large inputs; also requires security_io_input_tempdir in [security.security_io]. 'inline' means embedded directly in the agent prompt (small inputs only, no file paths or security_io fields needed).\nHow input data reaches the agent. 'tempfile' means the dispatcher writes to a scoped temp directory and passes the path as parameter. 'inline' means embedded directly in the agent prompt. 'file' means the agent reads from a pre-determined file path. 'directory' means the agent reads from a pre-determined directory path."
+          "description": "How input data reaches the agent. 'file' means the agent reads from a pre- determined file path declared in the definition — also requires io_input_file in [security.security_io]. 'directory' means the agent reads from a pre-determined directory path — also requires io_input_directory in [security.security_io]. 'tempfile' means the dispatcher writes input to a scoped temp directory and passes the path as parameter — preserves context window for large inputs; also requires io_input_tempdir in [security.security_io]. 'inline' means embedded directly in the agent prompt (small inputs only, no file paths or security_io fields needed).\nHow input data reaches the agent. 'tempfile' means the dispatcher writes to a scoped temp directory and passes the path as parameter. 'inline' means embedded directly in the agent prompt. 'file' means the agent reads from a pre-determined file path. 'directory' means the agent reads from a pre-determined directory path."
         },
         "input_description": {
           "$ref": "#/$defs/field__input_description"
@@ -82,7 +82,7 @@
         "output_name_known": {
           "$ref": "#/$defs/enum__output_name_known",
           "title": "OutputNameKnown",
-          "description": "How well the output filename is known at definition time. known: exact output file path is declared — also requires security_io_output_file in [security.security_io]. partially: a naming template or instruction constrains the filename but the LLM provides variable parts — also requires security_io_output_directory in [security.security_io], plus processing_output_file_name_template. unknown: completely dynamic, no naming constraint — also requires security_io_output_directory in [security.security_io], plus processing_output_file_name_instruction.\nHow well the output filename is known at definition time. 'known' means exact path is declared. 'partially' means a naming template constrains the filename. 'unknown' means completely dynamic naming."
+          "description": "How well the output filename is known at definition time. known: exact output file path is declared — also requires io_output_file in [security.security_io]. partially: a naming template or instruction constrains the filename but the LLM provides variable parts — also requires io_output_directory in [security.security_io], plus output_file_name_template. unknown: completely dynamic, no naming constraint — also requires io_output_directory in [security.security_io], plus output_file_name_instruction.\nHow well the output filename is known at definition time. 'known' means exact path is declared. 'partially' means a naming template constrains the filename. 'unknown' means completely dynamic naming."
         },
         "return_mode": {
           "$ref": "#/$defs/field__return_mode"
@@ -267,7 +267,7 @@
         "delivery": {
           "$ref": "#/$defs/enum__dispatch_input_delivery",
           "title": "DispatchInputDelivery",
-          "description": "How input data reaches the agent. 'file' means the agent reads from a pre- determined file path declared in the definition — also requires security_io_input_file in [security.security_io]. 'directory' means the agent reads from a pre-determined directory path — also requires security_io_input_directory in [security.security_io]. 'tempfile' means the dispatcher writes input to a scoped temp directory and passes the path as parameter — preserves context window for large inputs; also requires security_io_input_tempdir in [security.security_io]. 'inline' means embedded directly in the agent prompt (small inputs only, no file paths or security_io fields needed).\nHow input data reaches the agent. 'tempfile' means the dispatcher writes to a scoped temp directory and passes the path as parameter. 'inline' means embedded directly in the agent prompt. 'file' means the agent reads from a pre-determined file path. 'directory' means the agent reads from a pre-determined directory path.",
+          "description": "How input data reaches the agent. 'file' means the agent reads from a pre- determined file path declared in the definition — also requires io_input_file in [security.security_io]. 'directory' means the agent reads from a pre-determined directory path — also requires io_input_directory in [security.security_io]. 'tempfile' means the dispatcher writes input to a scoped temp directory and passes the path as parameter — preserves context window for large inputs; also requires io_input_tempdir in [security.security_io]. 'inline' means embedded directly in the agent prompt (small inputs only, no file paths or security_io fields needed).\nHow input data reaches the agent. 'tempfile' means the dispatcher writes to a scoped temp directory and passes the path as parameter. 'inline' means embedded directly in the agent prompt. 'file' means the agent reads from a pre-determined file path. 'directory' means the agent reads from a pre-determined directory path.",
           "default": "inline"
         },
         "input_schema": {
@@ -423,7 +423,7 @@
         "description": {
           "$ref": "#/$defs/atom__string_text",
           "title": "OutputDescription",
-          "description": "Human-readable description of the output data the agent produces. Describes what the output contains and its downstream purpose. The mechanical format is captured by processing_output_file_format — this field captures domain meaning, but repeating format for human readability is acceptable. Example: \"One assessment record per input entry with quality scores and failure annotations\"\nNatural language prose — must contain at least one whitespace character. Mutually exclusive with all identifier types. Used for descriptions, instructions, error messages, and display labels. Not a path.",
+          "description": "Human-readable description of the output data the agent produces. Describes what the output contains and its downstream purpose. The mechanical format is captured by output_file_format — this field captures domain meaning, but repeating format for human readability is acceptable. Example: \"One assessment record per input entry with quality scores and failure annotations\"\nNatural language prose — must contain at least one whitespace character. Mutually exclusive with all identifier types. Used for descriptions, instructions, error messages, and display labels. Not a path.",
           "minLength": 20
         },
         "format": {
@@ -432,7 +432,7 @@
         "name_known": {
           "$ref": "#/$defs/enum__output_name_known",
           "title": "NameKnown",
-          "description": "How well the output filename is known at definition time. known: exact output file path is declared — also requires security_io_output_file in [security.security_io]. partially: a naming template or instruction constrains the filename but the LLM provides variable parts — also requires security_io_output_directory in [security.security_io], plus processing_output_file_name_template. unknown: completely dynamic, no naming constraint — also requires security_io_output_directory in [security.security_io], plus processing_output_file_name_instruction.\nHow well the output filename is known at definition time. 'known' means exact path is declared. 'partially' means a naming template constrains the filename. 'unknown' means completely dynamic naming."
+          "description": "How well the output filename is known at definition time. known: exact output file path is declared — also requires io_output_file in [security.security_io]. partially: a naming template or instruction constrains the filename but the LLM provides variable parts — also requires io_output_directory in [security.security_io], plus output_file_name_template. unknown: completely dynamic, no naming constraint — also requires io_output_directory in [security.security_io], plus output_file_name_instruction.\nHow well the output filename is known at definition time. 'known' means exact path is declared. 'partially' means a naming template constrains the filename. 'unknown' means completely dynamic naming."
         },
         "schema_path": {
           "$ref": "#/$defs/element__path_exists_absolute",
@@ -457,7 +457,7 @@
         "name_instruction": {
           "$ref": "#/$defs/atom__string_prose",
           "title": "NameInstruction",
-          "description": "Instruction indicating what the LLM should use as the filename basis during processing. The LLM derives the identifier from the data being processed. The tool writes to output_directory/{identifier}.{extension}, where the extension is enforced by processing_output_file_format. The LLM controls the filename but not the directory or file type. Example: \"{record-identifier}\" — the LLM provides a record identifier, the tool writes to the output directory with the correct extension.\nSubstantive prose text that forms complete sentences. Starts with a capital letter, contains at least three whitespace characters, ends with sentence punctuation. Structural constraints prevent non-prose abuse, so path exclusions are not needed. Used for descriptions, instructions, and multi-sentence text that may reference file paths."
+          "description": "Instruction indicating what the LLM should use as the filename basis during processing. The LLM derives the identifier from the data being processed. The tool writes to output_directory/{identifier}.{extension}, where the extension is enforced by output_file_format. The LLM controls the filename but not the directory or file type. Example: \"{record-identifier}\" — the LLM provides a record identifier, the tool writes to the output directory with the correct extension.\nSubstantive prose text that forms complete sentences. Starts with a capital letter, contains at least three whitespace characters, ends with sentence punctuation. Structural constraints prevent non-prose abuse, so path exclusions are not needed. Used for descriptions, instructions, and multi-sentence text that may reference file paths."
         },
         "schema_embed": {
           "$ref": "#/$defs/atom__boolean",
@@ -1040,12 +1040,12 @@
             "output_tool_directory_path": {
               "$ref": "#/$defs/atom__path_absolute",
               "title": "OutputToolDirectoryPathAbs",
-              "description": "Resolved absolute path to the output directory. Present when the output filename is not fully known at definition time. The enforcement tool writes files within this directory, with filenames constrained by enforcement_output_tool_name_pattern when available.\nAbsolute filesystem path starting with / — excludes traversal and sensitive path patterns. The resolved form after absolutization."
+              "description": "Resolved absolute path to the output directory. Present when the output filename is not fully known at definition time. The enforcement tool writes files within this directory, with filenames constrained by output_tool_name_pattern when available.\nAbsolute filesystem path starting with / — excludes traversal and sensitive path patterns. The resolved form after absolutization."
             },
             "output_tool_write_frequency": {
               "title": "OutputToolWriteFrequency",
               "type": "string",
-              "description": "How often the enforcement tool flushes records to disk. record: one record per write invocation, minimal blast radius. batch: bounded set of records per invocation, size controlled by enforcement_output_tool_batch_size. Only relevant for JSONL — JSON writes the entire file per invocation.\nHow often records are flushed to disk. 'record' means one record per write invocation with minimal blast radius. 'batch' means a bounded set of records per invocation with size controlled by batch_size.",
+              "description": "How often the enforcement tool flushes records to disk. record: one record per write invocation, minimal blast radius. batch: bounded set of records per invocation, size controlled by output_tool_batch_size. Only relevant for JSONL — JSON writes the entire file per invocation.\nHow often records are flushed to disk. 'record' means one record per write invocation with minimal blast radius. 'batch' means a bounded set of records per invocation with size controlled by batch_size.",
               "enum": [
                 "record",
                 "batch"
