@@ -33,8 +33,8 @@ A hand-authored YAML type hierarchy — the source of every shape in the agent p
 > Your default frame will send you looking for one; there isn't one, and the twenty minutes
 > spent are a known tax. It is data. Draupnir is the only thing that reads it.
 
-1. `~/ai/smidja/galdr/context/AGENT_BUILD_SYSTEM.md` — why the pipeline exists at all: determinism as the goal, the double gate, and what is being built toward. This is the part that cannot be recovered by reading a tree, and inferring it from the structure has gone wrong every time it has been tried.
-2. `~/ai/smidja/galdr/context/VERDANDI_ELEMENT.md` — Verdandi's own reason for being: why an LLM cannot be trusted to write a schema, why the field membrane is mandatory, why the constraint-bearing type tier is immutable at the filesystem level, and why the levels accreted rather than being designed.
+1. `~/ai/smidja/systems/AGENT_BUILD_SYSTEM.md` — why the pipeline exists at all: determinism as the goal, the double gate, and what is being built toward. This is the part that cannot be recovered by reading a tree, and inferring it from the structure has gone wrong every time it has been tried.
+2. `~/ai/smidja/systems/VERDANDI_ELEMENT.md` — Verdandi's own reason for being: why an LLM cannot be trusted to write a schema, why the field membrane is mandatory, why the constraint-bearing type tier is immutable at the filesystem level, and why the levels accreted rather than being designed.
 3. `COMPOSITION_RULES.md` — the formal specification: what keys each level accepts and what it may reference. The authority for authoring.
 
 > Read the next one for its *prohibitions*, not its overview. The "What NOT to Do" list is
@@ -50,10 +50,10 @@ A hand-authored YAML type hierarchy — the source of every shape in the agent p
 |------|------|
 | what keys a level accepts / may a group contain a group | `COMPOSITION_RULES.md` — note it has drifted from the files in places; where they disagree, the files are what the compiler consumes, and the disagreement is worth reporting |
 | the forbidden-but-plausible moves | `QUICKSTART.md` § What NOT to Do |
-| why the field membrane exists | `VERDANDI_REDESIGN.md`, and `context/VERDANDI_ELEMENT.md` for the shorter form |
+| why the field membrane exists | `VERDANDI_REDESIGN.md`, and `~/ai/smidja/systems/VERDANDI_ELEMENT.md` for the shorter form |
 | why schema zones are required/optional/conditional | `PLAN_SCHEMA_ZONE_UNIFICATION.md` |
-| what consumes this / what happens downstream | `context/DRAUPNIR_ELEMENT.md`, then `context/NORNIR_GATES_ELEMENT.md` |
+| what consumes this / what happens downstream | `~/ai/smidja/systems/DRAUPNIR_ELEMENT.md`, then `~/ai/smidja/systems/NORNIR_GATES_ELEMENT.md` |
 | what levels and types exist right now | read live — `ls */source/*/`. Counts are not stored anywhere, because a stored count is wrong by the next commit |
 | what a generated schema looks like | `{project}/output/*.schema.json` — derived artifacts; never edit them |
-| the full forward cascade after an edit | `context/AGENT_BUILD_SYSTEM.md` § The forward cascade |
+| the full forward cascade after an edit | `~/ai/smidja/systems/AGENT_BUILD_SYSTEM.md` § The forward cascade |
 | current state / what's left to build | `TODO.md` (+ `git log`) |
