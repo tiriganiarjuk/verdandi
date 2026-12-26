@@ -112,7 +112,7 @@ description: Starts with dot (relative path prefix)
 | Field | Required | Description |
 |-------|----------|-------------|
 | title | yes | PascalCase name (used for Python class generation) |
-| regex | yes | Regular expression pattern |
+| regex | yes | Regular expression pattern, not empty |
 | description | yes | Human-readable explanation (used in scaffolding templates) |
 
 Referenced by: atoms (via `pattern:` and `excludes:`), tuples (via `items:`)
@@ -171,7 +171,7 @@ description: How the dispatcher feeds input — all at once or in chunks
 | Field | Required | Description |
 |-------|----------|-------------|
 | title | yes | PascalCase name (used for Python class generation) |
-| values | yes | List of allowed values, each a string. A bare number or `true` is refused; in quotes it is a string |
+| values | yes | List of allowed values, at least one, each a string and each written once. A bare number or `true` is refused; in quotes it is a string |
 | description | yes | Human-readable explanation (used in scaffolding templates) |
 
 Referenced by: elements, unions, fields (via type tier)
@@ -227,7 +227,7 @@ description: Path that must exist — either relative or absolute
 | Field | Required | Description |
 |-------|----------|-------------|
 | title | yes | PascalCase name (used for Python class generation) |
-| union | yes | List of `atom/`, `enum/`, `element/`, or `tuple/` references |
+| union | yes | List of `atom/`, `enum/`, `element/`, or `tuple/` references, at least one |
 | description | yes | Human-readable explanation (used in scaffolding templates) |
 
 Pure composition — no constraints added. Members must all be
@@ -253,7 +253,7 @@ description: >-
 | Field | Required | Description |
 |-------|----------|-------------|
 | title | yes | PascalCase name (used for Python class generation) |
-| items | yes | Ordered list of type-tier references (pattern/atom/enum/element/tuple/union) |
+| items | yes | Ordered list of type-tier references (pattern/atom/enum/element/tuple/union), at least one |
 | constraint | no | The order of the positions. Only value: `ascending_strict` |
 | description | yes | Human-readable explanation (used in scaffolding templates) |
 
@@ -317,7 +317,7 @@ description: >-
 | title | yes | PascalCase name (used for Python class generation) |
 | type | yes | Reference to type tier: `atom/`, `enum/`, `element/`, `union/`, or `tuple/` |
 | description | yes | Per-field semantic meaning (what this field represents in context) |
-| default | no | Default value (`string`, `integer`, `boolean`, or a list of strings). Emitted as JSON Schema `default` |
+| default | no | Default value (`string`, `integer`, `boolean`, or a list of at least one string). Emitted as JSON Schema `default` |
 | const | no | Constant value (`string`). Emitted as JSON Schema `const` |
 | min_length | no | Minimum string length, 0 or more (emitted as JSON Schema `minLength`). Overrides atom-level min_length when higher |
 | max_length | no | Maximum string length, 0 or more (emitted as JSON Schema `maxLength`). Overrides atom-level max_length when lower |
@@ -706,7 +706,7 @@ description: Ordered processing steps — inline or included from file
 | Field | Required | Description |
 |-------|----------|-------------|
 | title | yes | PascalCase name (used for Python class generation) |
-| items | yes | Reference to `simplegroup/` — or `oneOf` list for polymorphic arrays |
+| items | yes | Reference to `simplegroup/` — or, for polymorphic arrays, a `oneOf` list of at least one |
 | description | yes | Human-readable explanation (used in scaffolding templates) |
 
 ---
@@ -733,7 +733,7 @@ description: Security boundary display entries
 | Field | Required | Description |
 |-------|----------|-------------|
 | title | yes | PascalCase name (used for Python class generation) |
-| items | yes | Reference to `group/` or `simplegroup/` — or `oneOf` list for polymorphic arrays |
+| items | yes | Reference to `group/` or `simplegroup/` — or, for polymorphic arrays, a `oneOf` list of at least one |
 | description | yes | Human-readable explanation (used in scaffolding templates) |
 
 ---
