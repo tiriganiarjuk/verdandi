@@ -69,12 +69,12 @@ None of them felt uncertain while doing it.
 
 ### Referencing Types at the Same or Higher Level
 **Detection:** If a YAML file in `simplegroup/` references another `simplegroup/` type, or a `group/` references a `section/` type...
-**Why it's wrong:** References flow strictly downward through tiers. Tier 2 types reference Tier 1 types. Tier 3 types reference Tier 1 and Tier 2. Tier 4 references Tier 3 (and sometimes Tier 1/2). Only inside the type tier may unions and tuples hold each other. A file is built after everything it holds, so a circle has no place in the order.
+**Why it's wrong:** References flow strictly downward through tiers. Tier 2 types reference Tier 1 types. Tier 3 types reference Tier 1 and Tier 2. Tier 4 references Tier 3 (and sometimes Tier 1/2). Inside the type tier the order is pattern → atom, enum → element → tuple → union. A file is built after everything it holds, so a same-level or upward reference has no place in the order.
 **Recovery:** Read `COMPOSITION_RULES.md` for the formal spec of what each level can reference.
 
 ### Using Old Level Names from Stale Documentation
 **Detection:** If you find yourself looking for `primitives/`, `composed/`, `groups/`, `supergroups/`...
-**Why it's wrong:** These are pre-rebuild directory names from historical design documents. The current 15 levels are: pattern, atom, enum, element, union, tuple, field, simplearray, simplegroup, array, group, superarray, section, shallowsection, schema. Multiple documentation files still reference the old names — the CONTEXT_MAP flags which docs are stale.
+**Why it's wrong:** These are pre-rebuild directory names from historical design documents. The current 15 levels are: pattern, atom, enum, element, tuple, union, field, simplearray, simplegroup, array, group, superarray, section, shallowsection, schema. Multiple documentation files still reference the old names — the CONTEXT_MAP flags which docs are stale.
 **Recovery:** Check the CONTEXT_MAP's Documentation References section for freshness flags before trusting any doc.
 
 ### Adding Wrong Fields to a Level

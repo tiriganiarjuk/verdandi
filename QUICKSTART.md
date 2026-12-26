@@ -55,7 +55,7 @@ The generated JSON Schemas are then consumed by:
 
 ## The Type Hierarchy
 
-15 levels in a membrane architecture. References go down only, with one exception in the type tier: unions and tuples may hold each other.
+15 levels in a membrane architecture. Each level can ONLY reference levels below it.
 
 ### Type Tier (structural constraint)
 
@@ -65,8 +65,8 @@ The generated JSON Schemas are then consumed by:
 | **atom** | Base type + pattern + exclusions | `type: string, pattern: pattern/kebab` |
 | **enum** | Allowed values | `values: [batch, full]` |
 | **element** | Atom/enum + runtime contract | `inherits: atom/path_absolute, format: exists` |
-| **union** | OneOf composition of fields | `union: [atom/path_relative, atom/path_absolute]` |
-| **tuple** | Fixed-length sequence of fields | `items: [atom/integer, atom/integer]` |
+| **tuple** | Fixed-length sequence of atoms, enums, elements | `items: [atom/integer, atom/integer]` |
+| **union** | OneOf composition of atoms, enums, elements, tuples | `union: [atom/path_relative, atom/path_absolute]` |
 
 ### Field Membrane (where meaning attaches)
 
@@ -79,7 +79,7 @@ The generated JSON Schemas are then consumed by:
 | Level | What It Holds | Example |
 |-------|---------------|---------|
 | **simplearray** | Variable-length array of one field type | `items: field/role_expertise_item` |
-| **simplegroup** | Flat object with required/optional/conditional zones (fields + tuples + simplearrays) | `required: {name: field/param_name}` |
+| **simplegroup** | Flat object with required/optional/conditional zones (fields + simplearrays) | `required: {name: field/param_name}` |
 | **array** | Variable-length array of simplegroups | `items: simplegroup/parameter_item` |
 | **group** | Object with fields section + containers section | `fields: {required: ...}, containers: {optional: ...}` |
 | **superarray** | Variable-length array of groups | `items: group/example_group_raw` |
@@ -200,7 +200,7 @@ This is a typed, known shape -- not arbitrary data.
 
 3. **Do not use name-based references.** Every reference is `level/filename` (without `.yaml`). The file path IS the identity.
 
-4. **Do not add fields to a type that violate its tier.** A simplegroup holds fields, tuples, and simplearrays — anything below it in the hierarchy. If you need nested containers (arrays, groups), use group.
+4. **Do not add fields to a type that violate its tier.** A simplegroup holds fields and simplearrays. If you need nested containers (arrays, groups), use group.
 
 5. **Do not create a shallowsection with more than 3 containers.** Use section + group for deeper nesting.
 
@@ -208,7 +208,7 @@ This is a typed, known shape -- not arbitrary data.
 
 7. **Do not confuse raw/resolved/reduced with Verdandi processing stages.** These variants describe stages of **agent definition processing**, not stages of Verdandi itself. Verdandi YAML is static data.
 
-8. **Do not reference types at the same or higher level.** A group cannot reference a section. A simplegroup cannot reference another simplegroup. Only unions and tuples may hold each other, and never in a circle. Draupnir rejects the rest at compile time.
+8. **Do not reference types at the same or higher level.** References flow strictly downward. A group cannot reference a section. A simplegroup cannot reference another simplegroup. Draupnir rejects these at compile time.
 
 9. **Do not skip the field level.** Containers (simplegroup, group, shallowsection) reference `field/` files, not raw type-tier files. The field membrane is where descriptions and x-extensions live.
 

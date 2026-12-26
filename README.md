@@ -10,12 +10,12 @@ Verdandi is not an agent-specific tool. It is a general-purpose type composition
 
 The system consists of approximately 350 YAML files organised into a 15-level composition hierarchy across four tiers:
 
-- **Type tier** — patterns (regex), atoms (constrained base types), enums, elements (atoms with runtime format contracts), unions (oneOf composition), tuples (fixed-length typed sequences)
+- **Type tier** — patterns (regex), atoms (constrained base types), enums, elements (atoms with runtime format contracts), tuples (fixed-length typed sequences), unions (oneOf composition)
 - **Field membrane** — the mandatory boundary between types and containers. Every container references field files, never raw types. This is where per-field descriptions, defaults, semantic intent checks, and cross-field constraints attach to structural types
 - **Container tier** — simplearrays, simplegroups, arrays, groups, superarrays. Containers compose fields into objects and collections, with required/optional/conditional zones controlling field presence
 - **Top level** — sections (deep composition of containers), shallowsections (wide composition mixing fields and containers), and schemas (the root)
 
-References go down only, except that unions and tuples may hold each other. Draupnir enforces this at compile time and refuses a file that holds itself.
+References flow strictly downward — no same-level or upward references. Draupnir enforces tier boundaries at compile time.
 
 ## Why It Exists Separately
 

@@ -40,9 +40,9 @@ descriptions, defaults, and x-extensions live.
 pattern          raw regex patterns — the lowest building block
 atom             constrained base types (string/integer/boolean + pattern + exclusions)
 enum             enumerated allowed values
-element          atom + runtime format contract
+element          atom or enum + runtime format contract
+tuple            fixed-length sequence of atoms, enums, or elements (type composition, not a container)
 union            oneOf composition of atoms, enums, elements, or tuples
-tuple            fixed-length typed sequence (type composition, not a container)
 ```
 
 ### Simple Containers (fields only — no containers inside)
@@ -75,11 +75,16 @@ schema           root — `sections:` key (deep) or `shallowsections:` key (wide
 
 ## Composition Rule
 
-References go down only. The one exception is in the type tier: a union
-may hold tuples, and a tuple may hold unions and other tuples. What each
-level accepts there is under Level Specifications; above it:
+Each level references only levels below it:
 
 ```
+pattern            accepts: nothing
+enum               accepts: nothing
+atom               accepts: pattern/
+element            accepts: atom/, enum/
+tuple              accepts: atom/, enum/, element/
+union              accepts: atom/, enum/, element/, tuple/
+field              accepts: atom/, enum/, element/, tuple/, union/
 simplearray        accepts: field/
 simplegroup        accepts: field/, simplearray/
 array              accepts: simplegroup/
@@ -88,10 +93,11 @@ group containers   accepts: simplearray/, simplegroup/, array/
 superarray         accepts: group/, simplegroup/
 section            accepts: group/, array/, superarray/
 shallowsection     accepts: field/, simplearray/, simplegroup/, array/, superarray/, group/
+schema             accepts: section/ or shallowsection/
 ```
 
-Draupnir enforces this at compile time: a reference to a level its
-position does not accept is refused, and so is a file that holds itself,
+Draupnir enforces tier boundaries at compile time. Sideways and
+upward references are compilation errors. Nothing can contain itself,
 directly or through others.
 
 ---
@@ -115,7 +121,7 @@ description: Starts with dot (relative path prefix)
 | regex | yes | Regular expression pattern, not empty |
 | description | yes | Human-readable explanation (used in scaffolding templates) |
 
-Referenced by: atoms (via `pattern:` and `excludes:`), tuples (via `items:`)
+Referenced by: atoms (via `pattern:` and `excludes:`)
 
 ---
 
@@ -153,7 +159,7 @@ description: Whole number value
 negative constraint (must NOT match). They work together — the atom
 must match the pattern AND must not match any excluded patterns.
 
-Referenced by: elements, unions, fields (via type tier)
+Referenced by: elements, tuples, unions, fields (via type tier)
 
 ---
 
@@ -174,7 +180,7 @@ description: How the dispatcher feeds input — all at once or in chunks
 | values | yes | List of allowed values, at least one, each a string and each written once. A bare number or `true` is refused; in quotes it is a string |
 | description | yes | Human-readable explanation (used in scaffolding templates) |
 
-Referenced by: elements, unions, fields (via type tier)
+Referenced by: elements, tuples, unions, fields (via type tier)
 
 ---
 
@@ -202,7 +208,34 @@ description: Relative path that must exist on the filesystem
 pattern + exclusions (from inherited atom). Nornir enforces the
 format contract (e.g., filesystem existence).
 
-Referenced by: unions, fields (via type tier)
+Referenced by: tuples, unions, fields (via type tier)
+
+---
+
+### tuple/
+
+Fixed-length typed sequence. Name derived from filename.
+
+```yaml
+# tuple/dispatch_batch_size.yaml
+title: DispatchBatchSize
+items: [atom/integer, atom/integer]
+constraint: ascending_strict
+description: >-
+  [min, max] records per batch chunk. Min must be strictly less than max.
+```
+
+| Field | Required | Description |
+|-------|----------|-------------|
+| title | yes | PascalCase name (used for Python class generation) |
+| items | yes | Ordered list of `atom/`, `enum/`, or `element/` references, at least one |
+| constraint | no | The order of the positions. Only value: `ascending_strict` |
+| description | yes | Human-readable explanation (used in scaffolding templates) |
+
+Length is implicit from `items` count. Positions can reference
+different types.
+
+Referenced by: union/ (via `union:`), field/ (via `type:`)
 
 ---
 
@@ -231,36 +264,9 @@ description: Path that must exist — either relative or absolute
 | description | yes | Human-readable explanation (used in scaffolding templates) |
 
 Pure composition — no constraints added. Members must all be
-type-tier models (atom, enum, element, or tuple).
+types below it (atom, enum, element, or tuple).
 
-Referenced by: field/ (via `type:`), tuple/ (via `items:`)
-
----
-
-### tuple/
-
-Fixed-length typed sequence. Name derived from filename.
-
-```yaml
-# tuple/dispatch_batch_size.yaml
-title: DispatchBatchSize
-items: [atom/integer, atom/integer]
-constraint: ascending_strict
-description: >-
-  [min, max] records per batch chunk. Min must be strictly less than max.
-```
-
-| Field | Required | Description |
-|-------|----------|-------------|
-| title | yes | PascalCase name (used for Python class generation) |
-| items | yes | Ordered list of type-tier references (pattern/atom/enum/element/tuple/union), at least one |
-| constraint | no | The order of the positions. Only value: `ascending_strict` |
-| description | yes | Human-readable explanation (used in scaffolding templates) |
-
-Length is implicit from `items` count. Positions can reference
-different type-tier models.
-
-Referenced by: field/ (via `type:`), union/ (via `union:`), tuple/ (via `items:`)
+Referenced by: field/ (via `type:`)
 
 ---
 
@@ -969,9 +975,9 @@ stage uses `field/context_path__abs`. The looser type drops away.
 
 Draupnir validates at compile time:
 
-1. **References** — every reference names a file that exists, at a level
-   its position accepts
-2. **No circles** — no file holds itself, directly or through others
+1. **Tier boundaries** — every reference names a file that exists, at a
+   level below that its position accepts
+2. **No sideways imports** — no same-level references
 3. **Conditional validity** — the target of `only_when`/`always_when`/`not_when`
    exists: in the same container (no dot), or in every schema that uses the
    container (leading-dot path)
