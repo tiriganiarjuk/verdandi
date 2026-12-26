@@ -145,8 +145,8 @@ description: Whole number value
 | type | yes | `string`, `integer`, or `boolean` |
 | pattern | no | Reference to `pattern/` file (strings only) |
 | excludes | no | List of `pattern/` references to reject (strings only) |
-| min_length | no | Minimum string length (emitted as JSON Schema `minLength`) |
-| max_length | no | Maximum string length (emitted as JSON Schema `maxLength`) |
+| min_length | no | Minimum string length, 0 or more (emitted as JSON Schema `minLength`) |
+| max_length | no | Maximum string length, 0 or more (emitted as JSON Schema `maxLength`) |
 | description | yes | Human-readable explanation (used in scaffolding templates) |
 
 `pattern:` is a positive constraint (must match). `excludes:` is a
@@ -171,7 +171,7 @@ description: How the dispatcher feeds input — all at once or in chunks
 | Field | Required | Description |
 |-------|----------|-------------|
 | title | yes | PascalCase name (used for Python class generation) |
-| values | yes | List of allowed values. Write strings: the compiled type is always `string` |
+| values | yes | List of allowed values, each a string. A bare number or `true` is refused; in quotes it is a string |
 | description | yes | Human-readable explanation (used in scaffolding templates) |
 
 Referenced by: elements, unions, fields (via type tier)
@@ -194,7 +194,7 @@ description: Relative path that must exist on the filesystem
 |-------|----------|-------------|
 | title | yes | PascalCase name (used for Python class generation) |
 | inherits | yes | Reference to `atom/` or `enum/` |
-| format | no | Runtime validation keyword (e.g., `exists`, `exists_schema`) |
+| format | no | Runtime validation keyword: `exists` or `exists_schema`. Any other is refused |
 | required | no | Only value: `mandatory`, for an element that is to appear in every schema. The key is accepted; nothing checks it yet |
 | description | yes | Human-readable explanation (used in scaffolding templates) |
 
@@ -254,7 +254,7 @@ description: >-
 |-------|----------|-------------|
 | title | yes | PascalCase name (used for Python class generation) |
 | items | yes | Ordered list of type-tier references (pattern/atom/enum/element/tuple/union) |
-| constraint | no | Validation rule (e.g., `ascending_strict`) |
+| constraint | no | The order of the positions. Only value: `ascending_strict` |
 | description | yes | Human-readable explanation (used in scaffolding templates) |
 
 Length is implicit from `items` count. Positions can reference
@@ -319,8 +319,8 @@ description: >-
 | description | yes | Per-field semantic meaning (what this field represents in context) |
 | default | no | Default value (`string`, `integer`, `boolean`, or a list of strings). Emitted as JSON Schema `default` |
 | const | no | Constant value (`string`). Emitted as JSON Schema `const` |
-| min_length | no | Minimum string length (emitted as JSON Schema `minLength`). Overrides atom-level min_length when higher |
-| max_length | no | Maximum string length (emitted as JSON Schema `maxLength`). Overrides atom-level max_length when lower |
+| min_length | no | Minimum string length, 0 or more (emitted as JSON Schema `minLength`). Overrides atom-level min_length when higher |
+| max_length | no | Maximum string length, 0 or more (emitted as JSON Schema `maxLength`). Overrides atom-level max_length when lower |
 | semantic | no | Quality/intent checks (emitted as `x-semantic` in JSON Schema). See structure below |
 | constraint | no | Cross-field/domain rules (emitted as `x-constraint` in JSON Schema). See structure below |
 
@@ -347,10 +347,10 @@ semantic:
 
 | Subfield | Required | Description |
 |----------|----------|-------------|
-| intent | no | Primary purpose / semantic intent |
+| intent | yes | Primary purpose / semantic intent |
 | checks | no | List of validation criteria (strings) |
 | anti_patterns | no | List of known anti-patterns (strings) |
-| severity | no | Severity level (e.g., `error`, `warning`) |
+| severity | yes | Severity level (e.g., `error`, `warning`) |
 
 #### Constraint Extension Structure
 
@@ -366,14 +366,22 @@ constraint:
       Structured output (JSON or JSONL) requires a schema for validation.
 ```
 
-| Subfield | Required | Description |
-|----------|----------|-------------|
-| rule | yes | Constraint type (e.g., `required_when`) |
-| severity | yes | Severity level |
-| reason | yes | Explanation of why this constraint exists |
-| field | no | The other field, by its path from the schema root with a leading dot. It must exist in every schema that uses this field |
-| order | no | Ordering metadata |
-| in | no | List of values for enum-style checks |
+Every rule has `rule`, `severity` (the severity level) and `reason` (why the
+constraint exists). There are four kinds, and each has its own further keys, all
+of them required:
+
+| rule | Further keys | Meaning |
+|------|--------------|---------|
+| `not_equal` | `field` | This value and the other field's may not be the same |
+| `not_subpath_of` | `field` | This path may not lie under any path the other field holds |
+| `tuple_ordered` | `order`: `ascending_strict` | The positions of this value stand in this order |
+| `required_when` | `field`, `in`: a list of strings | This field has to be there when the other field has one of these values |
+
+`field` is the other field, by its path from the schema root with a leading dot.
+It must exist in every schema that uses this field.
+
+Any other kind of rule is refused, and so is a rule with a key missing or a key
+that belongs to another kind.
 
 #### Double-Underscore Type Narrowing
 
@@ -568,6 +576,9 @@ The `field:` value in a conditional trigger uses two conventions:
 - **Leading dot** — root traversal. `field: .indirect.dispatch.dispatch_mode`
   means "start from the schema root, traverse into the `indirect` section,
   then `dispatch`, then read `dispatch_mode`."
+
+Anything that is neither a name alone nor such a path is refused where the file
+is read: `dispatch.dispatch_mode` has lost its leading dot.
 
 A leading-dot target must exist in every schema that uses the container.
 It cannot be used on anything inside a list: the schema root has no name
