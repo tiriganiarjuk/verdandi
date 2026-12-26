@@ -430,8 +430,8 @@ description: Agent areas of expertise
 |-------|----------|-------------|
 | title | yes | PascalCase name (used for Python class generation) |
 | items | yes | Single `field/` reference (the field membrane) |
-| min_items | no | Fewest items. 1 when not given |
-| max_items | no | Most items |
+| min_items | no | Fewest items, 0 or more. 1 when not given |
+| max_items | no | Most items, 0 or more |
 | unique_items | no | `true` when no two items may be equal |
 | description | yes | Human-readable explanation (used in scaffolding templates) |
 
