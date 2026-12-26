@@ -15,7 +15,7 @@ The system consists of approximately 350 YAML files organised into a 15-level co
 - **Container tier** — simplearrays, simplegroups, arrays, groups, superarrays. Containers compose fields into objects and collections, with required/optional/conditional zones controlling field presence
 - **Top level** — sections (deep composition of containers), shallowsections (wide composition mixing fields and containers), and schemas (the root)
 
-References flow strictly downward — no same-level or upward references. Draupnir enforces tier boundaries at compile time.
+References go down only, except that unions and tuples may hold each other. Draupnir enforces this at compile time and refuses a file that holds itself.
 
 ## Why It Exists Separately
 

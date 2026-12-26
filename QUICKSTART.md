@@ -16,7 +16,8 @@ Verdandi is static data. You edit YAML files, then run Draupnir to compile them 
 # Regenerate all schemas from Verdandi YAML
 cd /Users/johnny/ai/smidja/draupnir && uv run draupnir
 
-# Check for drift without writing (dry run)
+# Check for drift: the compiled schemas are left alone, and Draupnir's
+# schemas/projects/{project}/ is rewritten, as in every run
 cd /Users/johnny/ai/smidja/draupnir && uv run draupnir --check
 
 # List available schemas
@@ -54,7 +55,7 @@ The generated JSON Schemas are then consumed by:
 
 ## The Type Hierarchy
 
-15 levels in a membrane architecture. Each level can ONLY reference levels below it.
+15 levels in a membrane architecture. References go down only, with one exception in the type tier: unions and tuples may hold each other.
 
 ### Type Tier (structural constraint)
 
@@ -207,7 +208,7 @@ This is a typed, known shape -- not arbitrary data.
 
 7. **Do not confuse raw/resolved/reduced with Verdandi processing stages.** These variants describe stages of **agent definition processing**, not stages of Verdandi itself. Verdandi YAML is static data.
 
-8. **Do not reference types at the same or higher level.** References flow strictly downward. A group cannot reference a section. A simplegroup cannot reference another simplegroup. Draupnir rejects these at compile time.
+8. **Do not reference types at the same or higher level.** A group cannot reference a section. A simplegroup cannot reference another simplegroup. Only unions and tuples may hold each other, and never in a circle. Draupnir rejects the rest at compile time.
 
 9. **Do not skip the field level.** Containers (simplegroup, group, shallowsection) reference `field/` files, not raw type-tier files. The field membrane is where descriptions and x-extensions live.
 

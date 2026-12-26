@@ -67,7 +67,7 @@ simplegroups. Groups reference simple containers AND arrays.
 
 ```
 section          composes complex containers only (no direct fields)
-shallowsection   composes fields + containers (simplearray/array/superarray/group)
+shallowsection   composes fields + containers (simplearray/simplegroup/array/group/superarray)
 schema           root — `sections:` key (deep) or `shallowsections:` key (wide)
 ```
 
@@ -75,7 +75,9 @@ schema           root — `sections:` key (deep) or `shallowsections:` key (wide
 
 ## Composition Rule
 
-Each level references only levels below it in the load order:
+References go down only. The one exception is in the type tier: a union
+may hold tuples, and a tuple may hold unions and other tuples. What each
+level accepts there is under Level Specifications; above it:
 
 ```
 simplearray        accepts: field/
@@ -85,11 +87,12 @@ group fields       accepts: field/
 group containers   accepts: simplearray/, simplegroup/, array/
 superarray         accepts: group/, simplegroup/
 section            accepts: group/, array/, superarray/
-shallowsection     accepts: field/, simplearray/, array/, superarray/, group/
+shallowsection     accepts: field/, simplearray/, simplegroup/, array/, superarray/, group/
 ```
 
-Draupnir enforces tier boundaries at compile time. Sideways and
-upward references are compilation errors.
+Draupnir enforces this at compile time: a reference to a level its
+position does not accept is refused, and so is a file that holds itself,
+directly or through others.
 
 ---
 
@@ -143,6 +146,7 @@ description: Whole number value
 | pattern | no | Reference to `pattern/` file (strings only) |
 | excludes | no | List of `pattern/` references to reject (strings only) |
 | min_length | no | Minimum string length (emitted as JSON Schema `minLength`) |
+| max_length | no | Maximum string length (emitted as JSON Schema `maxLength`) |
 | description | yes | Human-readable explanation (used in scaffolding templates) |
 
 `pattern:` is a positive constraint (must match). `excludes:` is a
@@ -167,7 +171,7 @@ description: How the dispatcher feeds input — all at once or in chunks
 | Field | Required | Description |
 |-------|----------|-------------|
 | title | yes | PascalCase name (used for Python class generation) |
-| values | yes | List of allowed values |
+| values | yes | List of allowed values. Write strings: the compiled type is always `string` |
 | description | yes | Human-readable explanation (used in scaffolding templates) |
 
 Referenced by: elements, unions, fields (via type tier)
@@ -191,7 +195,7 @@ description: Relative path that must exist on the filesystem
 | title | yes | PascalCase name (used for Python class generation) |
 | inherits | yes | Reference to `atom/` or `enum/` |
 | format | no | Runtime validation keyword (e.g., `exists`, `exists_schema`) |
-| required | no | Only value: `mandatory`. Compile-time lock — Draupnir verifies this element appears in every schema |
+| required | no | Only value: `mandatory`, for an element that is to appear in every schema. The key is accepted; nothing checks it yet |
 | description | yes | Human-readable explanation (used in scaffolding templates) |
 
 `format` bridges schema-time and runtime validation. Schema enforces
@@ -313,9 +317,10 @@ description: >-
 | title | yes | PascalCase name (used for Python class generation) |
 | type | yes | Reference to type tier: `atom/`, `enum/`, `element/`, `union/`, or `tuple/` |
 | description | yes | Per-field semantic meaning (what this field represents in context) |
-| default | no | Default value (`string`, `integer`, or `boolean`). Emitted as JSON Schema `default` |
+| default | no | Default value (`string`, `integer`, `boolean`, or a list of strings). Emitted as JSON Schema `default` |
 | const | no | Constant value (`string`). Emitted as JSON Schema `const` |
 | min_length | no | Minimum string length (emitted as JSON Schema `minLength`). Overrides atom-level min_length when higher |
+| max_length | no | Maximum string length (emitted as JSON Schema `maxLength`). Overrides atom-level max_length when lower |
 | semantic | no | Quality/intent checks (emitted as `x-semantic` in JSON Schema). See structure below |
 | constraint | no | Cross-field/domain rules (emitted as `x-constraint` in JSON Schema). See structure below |
 
@@ -366,7 +371,7 @@ constraint:
 | rule | yes | Constraint type (e.g., `required_when`) |
 | severity | yes | Severity level |
 | reason | yes | Explanation of why this constraint exists |
-| field | no | Target field path (supports leading-dot cross-section paths) |
+| field | no | The other field, by its path from the schema root with a leading dot. It must exist in every schema that uses this field |
 | order | no | Ordering metadata |
 | in | no | List of values for enum-style checks |
 
@@ -417,7 +422,12 @@ description: Agent areas of expertise
 |-------|----------|-------------|
 | title | yes | PascalCase name (used for Python class generation) |
 | items | yes | Single `field/` reference (the field membrane) |
+| min_items | no | Fewest items. 1 when not given |
+| max_items | no | Most items |
+| unique_items | no | `true` when no two items may be equal |
 | description | yes | Human-readable explanation (used in scaffolding templates) |
+
+`array/` and `superarray/` take the same three limits.
 
 Simplearrays do NOT support `oneOf`. For polymorphic arrays, use
 `array/` or `superarray/`.
@@ -558,6 +568,10 @@ The `field:` value in a conditional trigger uses two conventions:
 - **Leading dot** — root traversal. `field: .indirect.dispatch.dispatch_mode`
   means "start from the schema root, traverse into the `indirect` section,
   then `dispatch`, then read `dispatch_mode`."
+
+A leading-dot target must exist in every schema that uses the container.
+It cannot be used on anything inside a list: the schema root has no name
+for one item, and the condition is refused.
 
 Same-object (sibling):
 ```yaml
@@ -878,20 +892,21 @@ shallowsections:
 shallowsections:
   required:
     identity: shallowsection/identity
+    output: shallowsection/output
   optional:
     examples: shallowsection/examples_reduced
   conditional:
     writing_output:
       ref: shallowsection/writing_output
       only_when:
-        field: .enforcement.enforcement_output_tool.tool_format
+        field: .output.schema_path
         exists: true
 ```
 
 | Field | Required | Description |
 |-------|----------|-------------|
 | title | yes | PascalCase name (used for Python class generation) |
-| version | yes | Schema version |
+| version | yes | Schema version, a whole number. It is not written to the compiled schema |
 | description | yes | Human-readable explanation (used in scaffolding templates) |
 | sections | mutual | `required`/`optional`/`conditional` zones — values reference `section/` types (deep composition) |
 | shallowsections | mutual | `required`/`optional`/`conditional` zones — values reference `shallowsection/` types (wide composition) |
@@ -903,7 +918,9 @@ what types may be referenced.
 **Schema-level conditionals are always cross-section.** At the schema root,
 the "siblings" are sections — complex objects, not leaf fields with matchable
 values. Every conditional at the schema level MUST use a dotted path (with
-leading dot) to reach into a section to find a field.
+leading dot) to reach into a section to find a field. This is not checked
+yet: a condition that names a neighbouring section without a dot is accepted,
+and the compiled schema does not hold it.
 
 ---
 
@@ -941,16 +958,20 @@ stage uses `field/context_path__abs`. The looser type drops away.
 
 Draupnir validates at compile time:
 
-1. **Tier boundaries** — every reference points to a level below
-2. **No sideways imports** — no same-level references
-3. **Mandatory elements** — elements with `required: mandatory` must
-   appear somewhere in the schema being compiled
-4. **Conditional validity** — `only_when`/`always_when`/`not_when`
-   reference fields that exist in the same container (no dot) or
-   use leading-dot paths for cross-section root traversal
-5. **Type consistency** — reference targets exist and are the correct
-   level for their position
-6. **Schema mutual exclusion** — exactly one of `sections:` or
+1. **References** — every reference names a file that exists, at a level
+   its position accepts
+2. **No circles** — no file holds itself, directly or through others
+3. **Conditional validity** — the target of `only_when`/`always_when`/`not_when`
+   exists: in the same container (no dot), or in every schema that uses the
+   container (leading-dot path)
+4. **Constraint targets** — the field a `constraint:` rule names exists in
+   every schema that uses the rule
+5. **Schema mutual exclusion** — exactly one of `sections:` or
    `shallowsections:` must be present
-7. **Shallowsection container limit** — max 3 containers total
-8. **Zone invariants** — at least one zone must be populated where required
+6. **Shallowsection container limit** — max 3 containers total
+7. **Zone invariants** — a simplegroup has at least one zone, a group and a
+   shallowsection at least one of `fields:` and `containers:`. A zone that is
+   there and empty passes
+
+Not checked yet: `required: mandatory`, and the leading dot of a condition
+at the schema level.

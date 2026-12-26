@@ -69,7 +69,7 @@ None of them felt uncertain while doing it.
 
 ### Referencing Types at the Same or Higher Level
 **Detection:** If a YAML file in `simplegroup/` references another `simplegroup/` type, or a `group/` references a `section/` type...
-**Why it's wrong:** References flow strictly downward through tiers. Tier 2 types reference Tier 1 types. Tier 3 types reference Tier 1 and Tier 2. Tier 4 references Tier 3 (and sometimes Tier 1/2). Same-level and upward references create circular dependencies that break Draupnir's supply-driven loading.
+**Why it's wrong:** References flow strictly downward through tiers. Tier 2 types reference Tier 1 types. Tier 3 types reference Tier 1 and Tier 2. Tier 4 references Tier 3 (and sometimes Tier 1/2). Only inside the type tier may unions and tuples hold each other. A file is built after everything it holds, so a circle has no place in the order.
 **Recovery:** Read `COMPOSITION_RULES.md` for the formal spec of what each level can reference.
 
 ### Using Old Level Names from Stale Documentation
