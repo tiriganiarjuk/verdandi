@@ -135,7 +135,23 @@
               ],
               "items": false,
               "minItems": 2,
-              "maxItems": 2
+              "maxItems": 2,
+              "x-constraint": {
+                "constraints": [
+                  {
+                    "rule": "tuple_ordered",
+                    "severity": "error",
+                    "reason": "[min, max] records per batch chunk. Min must be strictly less than max. The dispatcher splits input into chunks of size between min and max.",
+                    "order": "ascending_strict"
+                  },
+                  {
+                    "rule": "tuple_ordered",
+                    "severity": "error",
+                    "reason": "First element (minimum batch size) must be strictly less than second element (maximum batch size). A minimum that equals or exceeds the maximum makes the batch size range degenerate.",
+                    "order": "ascending_strict"
+                  }
+                ]
+              }
             },
             "dispatch_parameters": {
               "title": "DispatchParameters",
@@ -1462,6 +1478,7 @@
       "description": "Absolute path that must exist on the filesystem",
       "format": "exists",
       "pattern": "^/",
+      "minLength": 2,
       "not": {
         "anyOf": [
           {
@@ -1521,6 +1538,7 @@
           "description": "Relative path that must exist on the filesystem at resolution time",
           "format": "exists",
           "pattern": "^\\.",
+          "minLength": 3,
           "not": {
             "anyOf": [
               {
